@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اولین سایت من</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 2;
+    }
+    header {
+      background: #2563eb;
+      color: white;
+      text-align: center;
+      padding: 42px 16px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 32px; }
+    header p { margin: 0; }
+    main {
+      width: min(850px, 92%);
+      margin: 30px auto;
+    }
+    section {
+      background: white;
+      padding: 24px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      box-shadow: 0 5px 18px #0f172a10;
+    }
+    h2 { color: #2563eb; margin-top: 0; }
+    .interests {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .interests span {
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 6px 14px;
+      border-radius: 30px;
+    }
+    a { color: #2563eb; }
+    footer {
+      text-align: center;
+      background: #0f172a;
+      color: white;
+      padding: 18px;
+      margin-top: 35px;
+    }
+    @media (max-width: 600px) {
+      header h1 { font-size: 25px; }
+      section { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>سلام! به اولین سایت من خوش آمدید 👋</h1>
+    <p>این صفحه را خودم با HTML و CSS طراحی کرده‌ام.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>درباره من</h2>
+      <p>
+        سلام! من <strong>نام خودت را اینجا بنویس</strong> هستم.
+        به دنیای کامپیوتر و برنامه‌نویسی علاقه دارم و دوست دارم چیزهای جدید یاد بگیرم.
+        این اولین صفحه وب من است.
+      </p>
+    </section>
+
+    <section>
+      <h2>علاقه‌مندی‌های من</h2>
+      <p>در این قسمت چند مورد از علاقه‌مندی‌هایم را معرفی می‌کنم:</p>
+      <div class="interests">
+        <span>💻 برنامه‌نویسی</span>
+        <span>🎨 طراحی</span>
+        <span>📚 کتاب‌خوانی</span>
+        <span>🎮 بازی</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>هدف من</h2>
+      <p>
+        هدف من این است که برنامه‌نویسی را بهتر یاد بگیرم،
+        پروژه‌های جالب بسازم و مهارت‌هایم را هر روز بیشتر کنم.
+      </p>
+    </section>
+
+    <section>
+      <h2>راه ارتباطی</h2>
+      <p>اینجا می‌توانی یک راه ارتباطی عمومی و مناسب برای نمایش در اینترنت قرار بدهی.</p>
+      <p><a href="https://github.com/" target="_blank" rel="noopener">آشنایی با GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    ساخته‌شده با علاقه ❤️ | اولین سایت من
+  </footer>
+
+</body>
+</html>
