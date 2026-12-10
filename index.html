@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>TOY COLOR STUDIO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:white;
+ font-family:Tahoma,Arial,sans-serif;
+ overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:0}
+.screen{display:none;position:absolute;inset:0}
+.screen.active{display:flex}
+#home{
+ background:radial-gradient(circle at 50% 20%,#344b77,#111827 65%);
+ flex-direction:column;align-items:center;justify-content:center;
+ padding:22px;text-align:center;gap:18px
+}
+.logo{font-size:34px;font-weight:900;color:#70e8ff;text-shadow:0 0 25px #00bfff}
+.subtitle{color:#cbd5e1;font-size:14px}
+.hero{
+ width:min(340px,90vw);height:210px;border-radius:25px;
+ background:linear-gradient(145deg,#293b60,#17243b);
+ display:flex;align-items:center;justify-content:center;
+ font-size:100px;box-shadow:0 15px 40px #0007
+}
+.primary{
+ background:linear-gradient(100deg,#00c6ff,#4776e6);
+ color:white;padding:16px 35px;border-radius:16px;
+ font-size:18px;font-weight:bold;width:min(300px,85vw)
+}
+#catalog{
+ background:linear-gradient(145deg,#151e31,#0c1220);
+ flex-direction:column;padding:20px;gap:14px;overflow:auto
+}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.topbar h2{margin:5px 0;color:#7cecff}
+.back{
+ background:#29374f;color:white;padding:10px 15px;
+ border-radius:12px;font-size:14px
+}
+.items{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:13px;
+ padding-bottom:25px
+}
+.item{
+ background:linear-gradient(145deg,#273651,#18243a);
+ border:1px solid #435574;border-radius:18px;
+ padding:15px 8px;color:white;text-align:center;
+ min-height:130px
+}
+.item .emoji{font-size:54px;display:block;margin-bottom:8px}
+.item:active{transform:scale(.97)}
+#studio{background:#101827;flex-direction:column}
+.studio-head{
+ height:58px;display:flex;align-items:center;
+ justify-content:space-between;padding:8px 12px;
+ background:#17243a;z-index:2
+}
+.studio-head strong{color:#73e8ff;font-size:15px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#view{width:100%;height:100%;display:block;touch-action:none}
+.hint{
+ position:absolute;top:12px;left:50%;transform:translateX(-50%);
+ background:#101827bb;padding:9px 14px;border-radius:20px;
+ font-size:11px;color:#dcecff;white-space:nowrap;pointer-events:none
+}
+.selected{
+ position:absolute;top:52px;left:50%;transform:translateX(-50%);
+ color:#fff;background:#263a58dd;padding:7px 12px;
+ border-radius:12px;font-size:12px;pointer-events:none
+}
+.tools{
+ background:#17243a;padding:12px 12px 17px;
+ border-radius:20px 20px 0 0;z-index:2
+}
+.tools-title{font-size:13px;color:#d8eaff;margin-bottom:10px}
+.palette{
+ display:grid;grid-template-columns:repeat(8,1fr);gap:9px
+}
+.swatch{
+ aspect-ratio:1;border-radius:50%;border:2px solid #ffffff55;
+ box-shadow:0 2px 6px #0007
+}
+.swatch.active{outline:3px solid white;outline-offset:2px}
+.actions{display:flex;gap:8px;margin-top:12px}
+.action{
+ flex:1;padding:12px 5px;border-radius:12px;
+ color:white;background:#304663;font-size:12px
+}
+.action.hot{background:#087fa9}
+#toast{
+ position:absolute;bottom:185px;left:50%;transform:translateX(-50%);
+ background:#000c;color:white;padding:10px 16px;
+ border-radius:12px;font-size:12px;display:none;z-index:10
+}
+@media(min-width:700px){
+ .items{grid-template-columns:repeat(3,1fr)}
+ #studio{max-width:650px;margin:auto;left:0;right:0}
+}
+</style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+</head>
+<body>
+
+<section id="home" class="screen active">
+ <div class="logo">TOY COLOR STUDIO</div>
+ <div class="subtitle">کارگاه سه‌بعدی رنگ‌آمیزی ماشین‌ها و اسباب‌بازی‌ها</div>
+ <div class="hero">🚗🎨</div>
+ <button class="primary" id="start">شروع رنگ‌آمیزی</button>
+ <div class="subtitle">انتخاب کن، بچرخان، رنگ کن!</div>
+</section>
+
+<section id="catalog" class="screen">
+ <div class="topbar">
+  <button class="back" id="catalogBack">بازگشت</button>
+  <h2>انتخاب وسیله</h2>
+ </div>
+ <div class="items">
+  <button class="item" data-model="sport"><span class="emoji">🏎️</span>ماشین اسپرت</button>
+  <button class="item" data-model="sedan"><span class="emoji">🚘</span>ماشین سواری</button>
+  <button class="item" data-model="truck"><span class="emoji">🚙</span>ماشین آفرود</button>
+  <button class="item" data-model="robot"><span class="emoji">🤖</span>ربات</button>
+  <button class="item" data-model="dino"><span class="emoji">🦖</span>دایناسور</button>
+  <button class="item" data-model="plane"><span class="emoji">✈️</span>هواپیما</button>
+  <button class="item" data-model="train"><span class="emoji">🚂</span>قطار</button>
+  <button class="item" data-model="rocket"><span class="emoji">🚀</span>موشک</button>
+ </div>
+</section>
+
+<section id="studio" class="screen">
+ <div class="studio-head">
+  <button class="back" id="studioBack">❮ وسایل</button>
+  <strong>🎨 کارگاه رنگ‌آمیزی</strong>
+  <button class="back" id="reset">↺</button>
+ </div>
+ <div id="stage">
+  <canvas id="view"></canvas>
+  <div class="hint">مدل را بکش تا بچرخد؛ روی قطعه بزن تا انتخاب شود</div>
+  <div class="selected" id="selected">یک قسمت را انتخاب کن</div>
+ </div>
+ <div class="tools">
+  <div class="tools-title">انتخاب رنگ</div>
+  <div class="palette" id="palette"></div>
+  <div class="actions">
+   <button class="action hot" id="paintAll">رنگ کل مدل</button>
+   <button class="action" id="save">ذخیره تصویر</button>
+  </div>
+ </div>
+</section>
+
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const screens=['home','catalog','studio'];
+let current='home', previous='catalog';
+let scene,camera,renderer,root,raycaster,pointer;
+let selected=null,selectedColor='#ff4757';
+let meshes=[];
+let model='sport';
+let down=null,dragged=false;
+let rotY=0,rotX=0.12;
+
+const colors=[
+ '#ff4757','#ff9f43','#feca57','#1dd1a1',
+ '#00d2d3','#54a0ff','#5f27cd','#ff6bcb',
+ '#ffffff','#dfe6e9','#576574','#222f3e',
+ '#8e44ad','#e67e22','#2ecc71','#111111'
+];
+
+function show(id){
+ screens.forEach(s=>$(s).classList.toggle('active',s===id));
+ current=id;
+ updateBack();
+ if(id==='studio')setTimeout(resize,100);
+}
+function toast(msg){
+ $('toast').textContent=msg;
+ $('toast').style.display='block';
+ setTimeout(()=>$('toast').style.display='none',1800);
+}
+function updateBack(){
+ const api=window.Eitaa?.WebApp||window.EitaaWebApp||window.Telegram?.WebApp;
+ if(!api?.BackButton)return;
+ if(current==='home'){
+  api.BackButton.hide();
+ }else{
+  api.BackButton.show();
+ }
+}
+function goBack(){
+ if(current==='studio')show('catalog');
+ else if(current==='catalog')show('home');
+ else{
+  const api=window.Eitaa?.WebApp||window.EitaaWebApp||window.Telegram?.WebApp;
+  api?.close?.();
+ }
+}
+const api=window.Eitaa?.WebApp||window.EitaaWebApp||window.Telegram?.WebApp;
+try{
+ api?.ready?.();
+ api?.BackButton?.onClick(goBack);
+}catch(e){}
+
+$('start').onclick=()=>show('catalog');
+$('catalogBack').onclick=goBack;
+$('studioBack').onclick=goBack;
+
+function init3D(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color('#a9c8dc');
+ scene.fog=new THREE.Fog('#a9c8dc',12,28);
+
+ camera=new THREE.PerspectiveCamera(42,1,.1,100);
+ camera.position.set(5,4,7);
+ camera.lookAt(0,0.5,0);
+
+ renderer=new THREE.WebGLRenderer({
+  canvas:$('view'),antialias:true,preserveDrawingBuffer:true
+ });
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.15;
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x71849b,2));
+ const sun=new THREE.DirectionalLight(0xffffff,3);
+ sun.position.set(5,8,6);
+ sun.castShadow=true;
+ scene.add(sun);
+
+ const floor=new THREE.Mesh(
+  new THREE.CircleGeometry(8,64),
+  new THREE.MeshStandardMaterial({color:'#dce6ec',roughness:.9})
+ );
+ floor.rotation.x=-Math.PI/2;
+ floor.position.y=-.04;
+ floor.receiveShadow=true;
+ scene.add(floor);
+
+ const grid=new THREE.GridHelper(16,32,0x8ca5b5,0xb7c9d4);
+ grid.position.y=-.025;
+ scene.add(grid);
+
+ root=new THREE.Group();
+ scene.add(root);
+ raycaster=new THREE.Raycaster();
+ pointer=new THREE.Vector2();
+
+ build('sport');
+ animate();
+ resize();
+}
+function material(color){
+ return new THREE.MeshStandardMaterial({
+  color,roughness:.38,metalness:.15
+ });
+}
+function part(geometry,color,name,x=0,y=0,z=0){
+ const m=new THREE.Mesh(geometry,material(color));
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ m.userData.paintable=true;
+ m.userData.partName=name;
+ root.add(m);
+ meshes.push(m);
+ return m;
+}
+function box(name,x,y,z,sx,sy,sz,color){
+ return part(new THREE.BoxGeometry(sx,sy,sz),color,name,x,y,z);
+}
+function sphere(name,x,y,z,sx,sy,sz,color){
+ const m=part(new THREE.SphereGeometry(1,24,16),color,name,x,y,z);
+ m.scale.set(sx,sy,sz);
+ return m;
+}
+function cylinder(name,x,y,z,r1,r2,h,color){
+ const m=part(new THREE.CylinderGeometry(r1,r2,h,24),color,name,x,y,z);
+ return m;
+}
+function wheel(x,z){
+ const w=part(new THREE.CylinderGeometry(.43,.43,.24,32),'#222831','چرخ',x,.48,z);
+ w.rotation.z=Math.PI/2;
+ const hub=part(new THREE.CylinderGeometry(.19,.19,.255,24),'#bdc3c7','رینگ',x,.48,z);
+ hub.rotation.z=Math.PI/2;
+ return [w,hub];
+}
+function car(color,offroad=false){
+ box('بدنه',0,.72,0,3.2,.62,1.45,color);
+ box('سقف',-.25,1.27,0,1.65,.72,1.2,'#d7e8ef');
+ box('شیشه جلو',.63,1.25,0,.08,.54,1.08,'#7dd3fc');
+ box('شیشه عقب',-1.08,1.25,0,.08,.5,1.05,'#7dd3fc');
+ box('سپر جلو',1.64,.52,0,.18,.22,1.5,'#303a46');
+ box('سپر عقب',-1.64,.52,0,.18,.22,1.5,'#303a46');
+ for(const z of [-.78,.78]){
+  wheel(1.05,z);
+  wheel(-1.05,z);
+  box('چراغ',1.68,.78,z*.72,.08,.19,.22,'#fff2b0');
+ }
+ if(offroad){
+  box('باربند',-.2,1.72,0,1.6,.12,1.1,'#34495e');
+  box('جلوپنجره',1.7,.73,0,.06,.3,.65,'#111827');
+ }
+}
+function robot(){
+ box('بدنه ربات',0,1.05,0,1.2,1.2,.65,'#54a0ff');
+ sphere('سر',0,2,0,.65,.58,.55,'#c8d6e5');
+ sphere('چشم چپ',-.25,2.1,.49,.12,.12,.08,'#00f5d4');
+ sphere('چشم راست',.25,2.1,.49,.12,.12,.08,'#00f5d4');
+ box('دهان',0,1.85,.5,.3,.06,.06,'#263238');
+ for(const x of [-.8,.8]){
+  box('بازو',x,1.12,0,.3,.95,.35,'#ff9f43');
+  sphere('دست',x,.55,0,.25,.25,.25,'#feca57');
+ }
+ for(const x of [-.35,.35]){
+  box('پا',x,.25,0,.32,.7,.4,'#576574');
+ }
+}
+function dinosaur(){
+ const green='#63b36b';
+ sphere('بدن',0,.9,0,1.25,.7,.65,green);
+ sphere('سر',.85,1.55,0,.58,.52,.52,green);
+ sphere('پوزه',1.25,1.4,.02,.4,.25,.35,'#83cf78');
+ sphere('چشم',1.1,1.75,.4,.1,.1,.07,'#202b38');
+ const tail=part(new THREE.ConeGeometry(.38,1.25,24),green,'دم',-1.35,.95,0);
+ tail.rotation.z=-Math.PI/2;
+ for(const x of [-.65,.65]){
+  box('پا',x,.25,0,.35,.65,.38,green);
+ }
+ for(let i=0;i<5;i++){
+  const spike=part(new THREE.ConeGeometry(.17,.38,16),'#feca57','تیغه',-.65+i*.32,1.52,0);
+  spike.rotation.z=Math.PI;
+ }
+}
+function airplane(){
+ box('بدنه هواپیما',0,.85,0,3.4,.55,.55,'#54a0ff');
+ box('بال اصلی',0,.8,0,1.15,.12,3.5,'#ff9f43');
+ box('دم',-1.35,1.05,0,.6,.1,1.15,'#ff4757');
+ box('دم عمودی',-1.45,1.35,0,.5,.7,.12,'#ff4757');
+ sphere('دماغه',1.75,.85,0,.3,.27,.27,'#feca57');
+}
+function train(){
+ box('بدنه قطار',0,.85,0,3,.9,1.2,'#ff4757');
+ box('کابین',-.75,1.55,0,1.1,.65,1.1,'#54a0ff');
+ box('پنجره',-.2,1.6,.61,.45,.4,.05,'#b7f0ff');
+ cylinder('دودکش',.8,1.55,0,.17,.22,.5,'#34495e');
+ for(const x of [-1,.0,1]){
+  const w=part(new THREE.CylinderGeometry(.28,.28,.2,24),'#222831','چرخ',x,.35,.65);
+  w.rotation.z=Math.PI/2;
+ }
+}
+function rocket(){
+ cylinder('بدنه موشک',0,1.15,0,.48,.48,2.1,'#54a0ff');
+ const nose=part(new THREE.ConeGeometry(.48,.8,32),'#ff4757','نوک موشک',0,2.6,0);
+ for(const x of [-.55,.55]){
+  const fin=part(new THREE.BoxGeometry(.65,.55,.12),'#feca57','باله',x,.5,0);
+  fin.rotation.z=x>0?-.3:.3;
+ }
+ cylinder('شعله',0,-.12,0,.2,.4,.55,'#ff9f43');
+}
+function build(type){
+ model=type;
+ root.clear();meshes=[];selected=null;
+ if(type==='sport')car('#ff4757');
+ if(type==='sedan')car('#54a0ff');
+ if(type==='truck')car('#2ecc71',true);
+ if(type==='robot')robot();
+ if(type==='dino')dinosaur();
+ if(type==='plane')airplane();
+ if(type==='train')train();
+ if(type==='rocket')rocket();
+ root.rotation.set(0,0,0);
+ rotY=0;rotX=.12;
+ $('selected').textContent='یک قسمت را انتخاب کن';
+}
+document.querySelectorAll('.item').forEach(btn=>{
+ btn.onclick=()=>{
+  build(btn.dataset.model);
+  show('studio');
+ };
+});
+
+function resize(){
+ if(!renderer||current!=='studio')return;
+ const w=$('stage').clientWidth,h=$('stage').clientHeight;
+ if(!w||!h)return;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+function animate(){
+ requestAnimationFrame(animate);
+ if(!renderer)return;
+ root.rotation.y=rotY;
+ root.rotation.x=rotX;
+ renderer.render(scene,camera);
+}
+function chooseColor(c,btn){
+ selectedColor=c;
+ document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+ btn.classList.add('active');
+ if(selected){
+  selected.material.color.set(c);
+  selected.material.needsUpdate=true;
+ }
+}
+colors.forEach((c,i)=>{
+ const b=document.createElement('button');
+ b.className='swatch'+(i===0?' active':'');
+ b.style.background=c;
+ b.title=c;
+ b.onclick=()=>chooseColor(c,b);
+ $('palette').appendChild(b);
+});
+
+function pick(e){
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(meshes,false);
+ if(hits.length){
+  selected=hits[0].object;
+  $('selected').textContent='قسمت انتخاب‌شده: '+selected.userData.partName;
+  selected.material.emissive.set('#263b50');
+  setTimeout(()=>selected?.material?.emissive?.set('#000000'),250);
+  toast('قسمت انتخاب شد؛ حالا رنگ را انتخاب کن');
+ }
+}
+$('view').addEventListener('pointerdown',e=>{
+ down={x:e.clientX,y:e.clientY};
+ dragged=false;
+ $('view').setPointerCapture(e.pointerId);
+});
+$('view').addEventListener('pointermove',e=>{
+ if(!down)return;
+ const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;
+ if(dragged){
+  rotY+=dx*.009;
+  rotX=Math.max(-.55,Math.min(.55,rotX+dy*.004));
+  down={x:e.clientX,y:e.clientY};
+ }
+});
+$('view').addEventListener('pointerup',e=>{
+ if(down&&!dragged)pick(e);
+ down=null;
+});
+$('paintAll').onclick=()=>{
+ meshes.forEach(m=>m.material.color.set(selectedColor));
+ toast('تمام مدل رنگ‌آمیزی شد!');
+};
+$('reset').onclick=()=>{
+ build(model);
+ toast('رنگ‌آمیزی به حالت اول برگشت');
+};
+$('save').onclick=()=>{
+ renderer.render(scene,camera);
+ const a=document.createElement('a');
+ a.download='toy-color-studio.png';
+ a.href=renderer.domElement.toDataURL('image/png');
+ a.click();
+ toast('تصویر ذخیره شد');
+};
+
+init3D();
+</script>
+</body>
+</html>
